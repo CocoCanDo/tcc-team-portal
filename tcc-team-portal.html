@@ -6,6 +6,7 @@
 <title>The Crowder Concept — Team Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -25,575 +26,145 @@
     --gold: #c4a882;
   }
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-    min-height: 100vh;
-    font-size: 14px;
-    line-height: 1.5;
-  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; font-size: 14px; line-height: 1.5; }
 
-  /* ── LOGIN ── */
-  #login-screen {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--cream);
-    padding: 24px;
-    position: relative;
-    overflow: hidden;
-  }
+  /* LOGIN */
+  #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--cream); padding: 24px; position: relative; overflow: hidden; }
+  #login-screen::before { content: ''; position: absolute; top: -120px; right: -120px; width: 400px; height: 400px; border-radius: 50%; background: var(--blush); opacity: 0.5; }
+  #login-screen::after { content: ''; position: absolute; bottom: -80px; left: -80px; width: 280px; height: 280px; border-radius: 50%; background: var(--sage-light); opacity: 0.6; }
 
-  #login-screen::before {
-    content: '';
-    position: absolute;
-    top: -120px; right: -120px;
-    width: 400px; height: 400px;
-    border-radius: 50%;
-    background: var(--blush);
-    opacity: 0.5;
-  }
+  .login-card { background: #fff; border: 0.5px solid var(--border-strong); border-radius: 20px; padding: 48px 44px; width: 100%; max-width: 420px; position: relative; z-index: 1; animation: fadeUp 0.5s ease both; }
 
-  #login-screen::after {
-    content: '';
-    position: absolute;
-    bottom: -80px; left: -80px;
-    width: 280px; height: 280px;
-    border-radius: 50%;
-    background: var(--sage-light);
-    opacity: 0.6;
-  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-  .login-card {
-    background: #fff;
-    border: 0.5px solid var(--border-strong);
-    border-radius: 20px;
-    padding: 48px 44px;
-    width: 100%;
-    max-width: 420px;
-    position: relative;
-    z-index: 1;
-    animation: fadeUp 0.5s ease both;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .login-brand {
-    text-align: center;
-    margin-bottom: 36px;
-  }
-
-  .login-brand-mark {
-    width: 52px; height: 52px;
-    border-radius: 50%;
-    background: var(--blush);
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 16px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    color: var(--rose-dark);
-    letter-spacing: 0.05em;
-  }
-
-  .login-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 26px;
-    font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-
-  .login-sub {
-    font-size: 13px;
-    color: var(--ink-faint);
-  }
+  .login-brand { text-align: center; margin-bottom: 36px; }
+  .login-brand-mark { width: 52px; height: 52px; border-radius: 50%; background: var(--blush); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--rose-dark); }
+  .login-title { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; color: var(--ink); margin-bottom: 4px; }
+  .login-sub { font-size: 13px; color: var(--ink-faint); }
 
   .field-group { margin-bottom: 16px; }
+  .field-group label { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 6px; }
+  .field-group input, .field-group textarea, .field-group select { width: 100%; padding: 11px 16px; border: 0.5px solid var(--border-strong); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); background: var(--cream); outline: none; transition: border-color 0.2s; }
+  .field-group input:focus, .field-group textarea:focus, .field-group select:focus { border-color: var(--rose); background: #fff; }
+  .field-group textarea { resize: vertical; }
 
-  .field-group label {
-    display: block;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-light);
-    margin-bottom: 6px;
-  }
-
-  .field-group input {
-    width: 100%;
-    padding: 11px 16px;
-    border: 0.5px solid var(--border-strong);
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    color: var(--ink);
-    background: var(--cream);
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .field-group input:focus { border-color: var(--rose); background: #fff; }
-
-  .login-btn {
-    width: 100%;
-    padding: 13px;
-    background: var(--ink);
-    border: none;
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    color: #fff;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background 0.2s;
-    letter-spacing: 0.02em;
-  }
-
+  .login-btn { width: 100%; padding: 13px; background: var(--ink); border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #fff; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
   .login-btn:hover { background: var(--rose-dark); }
+  .login-error { background: #fef2f2; border: 0.5px solid #fca5a5; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #b91c1c; margin-bottom: 14px; display: none; }
+  .login-footer { text-align: center; font-size: 12px; color: var(--ink-faint); margin-top: 24px; }
 
-  .login-error {
-    background: #fef2f2;
-    border: 0.5px solid #fca5a5;
-    border-radius: 8px;
-    padding: 10px 14px;
-    font-size: 13px;
-    color: #b91c1c;
-    margin-bottom: 14px;
-    display: none;
-  }
-
-  .login-footer {
-    text-align: center;
-    font-size: 12px;
-    color: var(--ink-faint);
-    margin-top: 24px;
-  }
-
-  /* ── PORTAL ── */
+  /* PORTAL */
   #portal-screen { display: none; animation: fadeUp 0.4s ease both; }
 
-  .topbar {
-    background: #fff;
-    border-bottom: 0.5px solid var(--border);
-    padding: 0 32px;
-    height: 58px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .topbar-brand {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    font-weight: 400;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .topbar-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--rose);
-  }
-
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .user-pill {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--ink-light);
-  }
-
-  .user-av {
-    width: 30px; height: 30px;
-    border-radius: 50%;
-    background: var(--blush);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--rose-dark);
-  }
-
-  .signout-btn {
-    font-size: 12px;
-    color: var(--ink-faint);
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: color 0.2s;
-  }
-
+  .topbar { background: #fff; border-bottom: 0.5px solid var(--border); padding: 0 32px; height: 58px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar-brand { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+  .topbar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
+  .topbar-right { display: flex; align-items: center; gap: 20px; }
+  .user-pill { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-light); }
+  .user-av { width: 30px; height: 30px; border-radius: 50%; background: var(--blush); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--rose-dark); }
+  .signout-btn { font-size: 12px; color: var(--ink-faint); background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; padding: 4px 8px; border-radius: 6px; transition: color 0.2s; }
   .signout-btn:hover { color: var(--rose-dark); }
 
-  /* tabs */
-  .tabs {
-    display: flex;
-    gap: 2px;
-    padding: 20px 32px 0;
-    border-bottom: 0.5px solid var(--border);
-    background: #fff;
-  }
+  .tabs { display: flex; gap: 2px; padding: 20px 32px 0; border-bottom: 0.5px solid var(--border); background: #fff; }
+  .tab-btn { padding: 10px 20px; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 13px; color: var(--ink-faint); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all 0.2s; }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--rose); }
 
-  .tab-btn {
-    padding: 10px 20px;
-    border: none;
-    background: none;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    color: var(--ink-faint);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -0.5px;
-    transition: all 0.2s;
-    letter-spacing: 0.01em;
-  }
-
-  .tab-btn.active {
-    color: var(--ink);
-    border-bottom-color: var(--rose);
-  }
-
-  /* main content */
   .content { padding: 28px 32px; max-width: 960px; }
 
-  /* admin bar */
-  .admin-bar {
-    display: none;
-    background: var(--blush);
-    border: 0.5px solid rgba(201,131,122,0.3);
-    border-radius: 12px;
-    padding: 14px 20px;
-    margin-bottom: 24px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-
+  /* ADMIN BAR */
+  .admin-bar { display: none; background: var(--blush); border: 0.5px solid rgba(201,131,122,0.3); border-radius: 12px; padding: 14px 20px; margin-bottom: 24px; align-items: center; justify-content: space-between; gap: 16px; }
   .admin-bar.visible { display: flex; }
-
-  .admin-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--rose-dark);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
+  .admin-label { font-size: 12px; font-weight: 500; color: var(--rose-dark); letter-spacing: 0.05em; text-transform: uppercase; }
   .admin-actions { display: flex; gap: 8px; }
 
-  .btn {
-    padding: 8px 18px;
-    border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-weight: 400;
-  }
-
-  .btn-primary {
-    background: var(--ink);
-    border: none;
-    color: #fff;
-  }
-
+  .btn { padding: 8px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--ink); border: none; color: #fff; }
   .btn-primary:hover { background: var(--rose-dark); }
-
-  .btn-ghost {
-    background: transparent;
-    border: 0.5px solid var(--border-strong);
-    color: var(--ink);
-  }
-
+  .btn-ghost { background: transparent; border: 0.5px solid var(--border-strong); color: var(--ink); }
   .btn-ghost:hover { background: var(--rose-light); border-color: var(--rose); }
 
-  /* section header */
-  .section-hd {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 18px;
-  }
+  .section-hd { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); }
+  .section-count { font-size: 12px; color: var(--ink-faint); }
 
-  .section-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--ink);
-  }
-
-  .section-count {
-    font-size: 12px;
-    color: var(--ink-faint);
-  }
-
-  /* event cards */
+  /* EVENT CARDS */
   .event-grid { display: flex; flex-direction: column; gap: 14px; }
-
-  .event-card {
-    background: #fff;
-    border: 0.5px solid var(--border);
-    border-radius: 16px;
-    padding: 22px 24px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
+  .event-card { background: #fff; border: 0.5px solid var(--border); border-radius: 16px; padding: 22px 24px; transition: border-color 0.2s; }
   .event-card:hover { border-color: var(--border-strong); }
-
   .event-card.filled { opacity: 0.55; pointer-events: none; }
-
-  .event-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: 14px;
-    gap: 12px;
-  }
-
-  .event-name {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 20px;
-    font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 3px;
-  }
-
-  .event-date {
-    font-size: 12px;
-    color: var(--ink-faint);
-  }
-
-  .status-badge {
-    flex-shrink: 0;
-    font-size: 11px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    letter-spacing: 0.04em;
-  }
-
+  .event-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+  .event-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--ink); margin-bottom: 3px; }
+  .event-date { font-size: 12px; color: var(--ink-faint); }
+  .status-badge { flex-shrink: 0; font-size: 11px; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.04em; }
   .status-open { background: var(--sage-light); color: #4a6e4c; }
   .status-filled { background: var(--blush); color: var(--rose-dark); }
   .status-closed { background: #f5f5f4; color: #78716c; }
 
-  .event-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 12px;
-    background: var(--cream);
-    border: 0.5px solid var(--border);
-    border-radius: 20px;
-    font-size: 12px;
-    color: var(--ink-light);
-  }
-
+  .event-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; background: var(--cream); border: 0.5px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--ink-light); }
   .pill svg { width: 12px; height: 12px; opacity: 0.6; }
 
-  .event-desc {
-    font-size: 13px;
-    color: var(--ink-light);
-    line-height: 1.7;
-    margin-bottom: 16px;
-    padding-bottom: 16px;
-    border-bottom: 0.5px solid var(--border);
-  }
+  .event-desc { font-size: 13px; color: var(--ink-light); line-height: 1.7; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+  .event-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .interested-count { font-size: 12px; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; }
 
-  .event-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .interested-count {
-    font-size: 12px;
-    color: var(--ink-faint);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .interest-btn {
-    padding: 8px 20px;
-    border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 0.5px solid var(--border-strong);
-    background: transparent;
-    color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-
+  .interest-btn { padding: 8px 20px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; border: 0.5px solid var(--border-strong); background: transparent; color: var(--ink); display: flex; align-items: center; gap: 7px; }
   .interest-btn:hover { background: var(--rose-light); border-color: var(--rose); color: var(--rose-dark); }
   .interest-btn.active { background: var(--blush); border-color: var(--rose); color: var(--rose-dark); font-weight: 500; }
 
-  /* modal */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(44,36,32,0.4);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-  }
+  /* MY EVENTS TAB */
+  .approved-card { background: #fff; border: 0.5px solid var(--border); border-radius: 16px; padding: 22px 24px; margin-bottom: 14px; }
+  .approved-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--sage-light); color: #3a5e3c; font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+  .doc-links { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .doc-link { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--cream); border: 0.5px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--ink); font-size: 13px; transition: all 0.2s; }
+  .doc-link:hover { background: var(--rose-light); border-color: var(--rose); color: var(--rose-dark); }
+  .doc-link svg { width: 16px; height: 16px; opacity: 0.5; flex-shrink: 0; }
+  .doc-label { font-size: 11px; color: var(--ink-faint); margin-top: 12px; margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
 
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(44,36,32,0.4); z-index: 200; align-items: center; justify-content: center; padding: 24px; }
   .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 20px; padding: 36px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; animation: fadeUp 0.25s ease both; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--ink); margin-bottom: 24px; }
+  .modal-footer { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-  .modal {
-    background: #fff;
-    border-radius: 20px;
-    padding: 36px;
-    width: 100%;
-    max-width: 520px;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: fadeUp 0.25s ease both;
-  }
-
-  .modal-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 400;
-    color: var(--ink);
-    margin-bottom: 24px;
-  }
-
-  .modal-footer {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-    justify-content: flex-end;
-  }
-
-  /* team tab */
-  .team-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 14px;
-  }
-
-  .member-card {
-    background: #fff;
-    border: 0.5px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-    text-align: center;
-  }
-
-  .member-av-lg {
-    width: 52px; height: 52px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 16px;
-    font-weight: 500;
-    margin: 0 auto 12px;
-  }
-
+  /* TEAM TAB */
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .member-card { background: #fff; border: 0.5px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; }
+  .member-av-lg { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; margin: 0 auto 12px; }
   .member-name { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
-  .member-role { font-size: 12px; color: var(--ink-faint); margin-bottom: 8px; }
-  .member-stat { font-size: 12px; color: var(--sage); }
+  .member-role { font-size: 12px; color: var(--ink-faint); margin-bottom: 6px; }
+  .member-contact { font-size: 12px; color: var(--ink-light); margin-bottom: 2px; }
+  .member-stat { font-size: 12px; color: var(--sage); margin-top: 6px; }
 
-  /* applications view (admin) */
-  .app-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 0.5px solid var(--border);
-    gap: 12px;
-  }
-
+  /* APPLICATIONS */
+  .app-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 0.5px solid var(--border); gap: 12px; }
   .app-row:last-child { border-bottom: none; }
-
   .app-name { font-size: 14px; color: var(--ink); font-weight: 500; margin-bottom: 2px; }
   .app-event { font-size: 12px; color: var(--ink-faint); }
   .app-actions { display: flex; gap: 8px; flex-shrink: 0; }
-
-  .btn-sm {
-    padding: 5px 14px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-    font-family: 'DM Sans', sans-serif;
-    transition: all 0.2s;
-  }
-
+  .btn-sm { padding: 5px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
   .btn-confirm { background: var(--sage-light); border: 0.5px solid var(--sage); color: #3a5e3c; }
   .btn-confirm:hover { background: var(--sage); color: #fff; }
   .btn-decline { background: #fff; border: 0.5px solid var(--border); color: var(--ink-faint); }
   .btn-decline:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
 
-  .empty-state {
-    text-align: center;
-    padding: 48px 24px;
-    color: var(--ink-faint);
-    font-size: 14px;
-  }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--ink-faint); font-size: 14px; }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; opacity: 0.4; }
 
-  .empty-icon {
-    font-size: 32px;
-    margin-bottom: 12px;
-    opacity: 0.4;
-  }
-
-  /* toast */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--ink);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13px;
-    z-index: 999;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: all 0.3s;
-    pointer-events: none;
-  }
-
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; z-index: 999; opacity: 0; transform: translateY(8px); transition: all 0.3s; pointer-events: none; max-width: 320px; }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  .info-box { background: var(--blush); border: 0.5px solid rgba(201,131,122,0.3); border-radius: 10px; padding: 14px 16px; font-size: 13px; color: var(--rose-dark); margin-bottom: 20px; line-height: 1.6; }
+  .info-box strong { display: block; margin-bottom: 4px; font-weight: 500; }
 
   @media (max-width: 600px) {
     .topbar { padding: 0 16px; }
-    .tabs { padding: 16px 16px 0; }
+    .tabs { padding: 16px 16px 0; overflow-x: auto; }
     .content { padding: 20px 16px; }
-    .event-top { flex-direction: column; }
-    .event-footer { flex-direction: column; align-items: flex-start; }
+    .event-top, .event-footer { flex-direction: column; }
+    .modal-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -617,7 +188,7 @@
       <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
     </div>
     <button class="login-btn" onclick="doLogin()">Sign in</button>
-    <div class="login-footer">Don't have access? Contact your planner to get set up.</div>
+    <div class="login-footer">Don't have access? Contact your coordinator to get set up.</div>
   </div>
 </div>
 
@@ -638,9 +209,10 @@
     </div>
   </div>
 
-  <div class="tabs">
+  <div class="tabs" id="tabs-bar">
     <button class="tab-btn active" onclick="showTab('events', this)">Event requests</button>
-    <button class="tab-btn" onclick="showTab('applications', this)" id="tab-applications">Applications</button>
+    <button class="tab-btn" id="tab-btn-myevents" onclick="showTab('myevents', this)" style="display:none">My events</button>
+    <button class="tab-btn" id="tab-btn-applications" onclick="showTab('applications', this)" style="display:none">Applications</button>
     <button class="tab-btn" onclick="showTab('team', this)">Team</button>
   </div>
 
@@ -655,13 +227,19 @@
         <button class="btn btn-primary" onclick="openPostModal()">+ Post new request</button>
       </div>
     </div>
-
     <div class="section-hd">
       <div class="section-title">Event requests</div>
       <div class="section-count" id="events-count"></div>
     </div>
-
     <div class="event-grid" id="events-list"></div>
+  </div>
+
+  <!-- MY EVENTS TAB (approved team members) -->
+  <div class="content" id="tab-myevents" style="display:none">
+    <div class="section-hd">
+      <div class="section-title">My confirmed events</div>
+    </div>
+    <div id="myevents-list"></div>
   </div>
 
   <!-- APPLICATIONS TAB (admin only) -->
@@ -689,11 +267,14 @@
   <div class="modal">
     <div class="modal-title">Post a new event request</div>
     <div class="field-group"><label>Event name</label><input type="text" id="f-name" placeholder="e.g. Smith & Jones Wedding" /></div>
-    <div class="field-group"><label>Date</label><input type="date" id="f-date" /></div>
+    <div class="modal-grid">
+      <div class="field-group"><label>Date</label><input type="date" id="f-date" /></div>
+      <div class="field-group"><label>Pay rate</label><input type="text" id="f-pay" placeholder="£18/hr" /></div>
+    </div>
     <div class="field-group"><label>Venue</label><input type="text" id="f-venue" placeholder="e.g. Oakwood Manor, Surrey" /></div>
     <div class="field-group">
       <label>Role needed</label>
-      <select id="f-role" style="width:100%;padding:11px 16px;border:0.5px solid var(--border-strong);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none">
+      <select id="f-role">
         <option>Event Assistant</option>
         <option>Setup & Décor</option>
         <option>Guest Coordinator</option>
@@ -701,13 +282,12 @@
         <option>Other</option>
       </select>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="modal-grid">
       <div class="field-group"><label>Start time</label><input type="time" id="f-start" /></div>
       <div class="field-group"><label>End time</label><input type="time" id="f-end" /></div>
     </div>
-    <div class="field-group"><label>Pay rate (e.g. £18/hr)</label><input type="text" id="f-pay" placeholder="£18/hr" /></div>
     <div class="field-group"><label>Description</label>
-      <textarea id="f-desc" rows="3" style="width:100%;padding:11px 16px;border:0.5px solid var(--border-strong);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;resize:vertical" placeholder="What does this role involve? Any requirements?"></textarea>
+      <textarea id="f-desc" rows="3" placeholder="What does this role involve? Any requirements?"></textarea>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closePostModal()">Cancel</button>
@@ -716,28 +296,93 @@
   </div>
 </div>
 
+<!-- CONFIRM APPLICANT MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title">Confirm team member</div>
+    <div class="info-box">
+      <strong>This will notify <span id="confirm-name-display"></span> by email</strong>
+      They'll receive a confirmation and gain access to the full event details in their "My events" tab.
+    </div>
+    <p style="font-size:13px;color:var(--ink-light);margin-bottom:20px">Optionally add event documents below — these will appear in the team member's portal and be included in their confirmation email.</p>
+
+    <div class="field-group"><label>Event timeline link (Google Drive, Notion, etc.)</label>
+      <input type="url" id="confirm-timeline" placeholder="https://..." />
+    </div>
+    <div class="field-group"><label>Event day checklist link</label>
+      <input type="url" id="confirm-checklist" placeholder="https://..." />
+    </div>
+    <div class="field-group"><label>Floorplan link</label>
+      <input type="url" id="confirm-floorplan" placeholder="https://..." />
+    </div>
+    <div class="field-group"><label>Notes to team member (optional)</label>
+      <textarea id="confirm-notes" rows="2" placeholder="Any extra info for this person..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="doConfirm()">Confirm & notify</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT TEAM MEMBER MODAL (admin) -->
+<div class="modal-overlay" id="edit-member-modal">
+  <div class="modal">
+    <div class="modal-title">Edit team member</div>
+    <input type="hidden" id="edit-username" />
+    <div class="modal-grid">
+      <div class="field-group"><label>Full name</label><input type="text" id="edit-name" /></div>
+      <div class="field-group"><label>Role</label><input type="text" id="edit-role" placeholder="e.g. Event Assistant" /></div>
+    </div>
+    <div class="modal-grid">
+      <div class="field-group"><label>Email address</label><input type="email" id="edit-email" placeholder="team@example.com" /></div>
+      <div class="field-group"><label>Phone number</label><input type="tel" id="edit-phone" placeholder="+44 7700 000000" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditMember()">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-// ══════════════════════════════════════════
-// CONFIGURATION — Edit this section
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  ★  CONFIGURATION — Edit this section
+// ══════════════════════════════════════════════════════
 
-// Add or remove team members here.
-// Set isAdmin: true for yourself (the planner).
-// Initials and color are shown as the avatar.
-const USERS = [
-  { username: 'admin',   password: 'tcc2026!', name: 'Coco C.',    initials: 'CC', color: '#f2e8e5', textColor: '#9d5c55', role: 'Lead Planner',         isAdmin: true  },
-  { username: 'sarah',   password: 'sarah123',    name: 'Sarah Reynolds', initials: 'SR', color: '#f2e8e5', textColor: '#9d5c55', role: 'Event Assistant',      isAdmin: false },
-  { username: 'ben',     password: 'ben123',      name: 'Ben King',       initials: 'BK', color: '#eef2ee', textColor: '#4a6e4c', role: 'Setup & Décor',        isAdmin: false },
-  { username: 'amy',     password: 'amy123',      name: 'Amy Liu',        initials: 'AL', color: '#e6f0fb', textColor: '#185fa5', role: 'Guest Coordinator',    isAdmin: false },
-  { username: 'tom',     password: 'tom123',      name: 'Tom Park',       initials: 'TP', color: '#f0ebff', textColor: '#5533aa', role: 'Event Assistant',      isAdmin: false },
-];
-
-// Your business name
 const BUSINESS_NAME = 'The Crowder Concept';
 
-// Prefill some sample events (you can delete these)
+// ── EmailJS setup ──────────────────────────────────────
+// STEP 1: Go to https://www.emailjs.com and create a free account
+// STEP 2: Add an Email Service (Gmail works great) — copy the Service ID below
+// STEP 3: Create a Template for "interest notification" — copy the Template ID below
+//         In the template body you can use: {{member_name}}, {{event_name}}, {{event_date}}, {{coordinator_name}}
+// STEP 4: Create a second Template for "approval notification" — copy the Template ID below
+//         In the template body you can use: {{member_name}}, {{event_name}}, {{event_date}}, {{timeline_link}}, {{checklist_link}}, {{floorplan_link}}, {{notes}}
+// STEP 5: Copy your Public Key from EmailJS Account > API Keys
+const EMAILJS_PUBLIC_KEY   = 'YOUR_EMAILJS_PUBLIC_KEY';
+const EMAILJS_SERVICE_ID   = 'YOUR_SERVICE_ID';
+const EMAILJS_INTEREST_TEMPLATE = 'YOUR_INTEREST_TEMPLATE_ID';   // sent to YOU when someone is interested
+const EMAILJS_APPROVAL_TEMPLATE = 'YOUR_APPROVAL_TEMPLATE_ID';   // sent to TEAM MEMBER when confirmed
+const COORDINATOR_EMAIL    = 'coco@thecrowderconcept.com';   // your email address
+const COORDINATOR_NAME     = 'Coco';           // your first name
+
+// ── Team members ───────────────────────────────────────
+// isAdmin: true  = coordinator (you). Shows admin bar + Applications tab.
+// isAdmin: false = regular team member.
+// email is required for approval notifications to work.
+// Initials and color shown as avatar. Pick any hex colour pair.
+const USERS = [
+  { username: 'admin',  password: 'tcc2026', name: 'Coco C.',     initials: 'CC', color: '#f2e8e5', textColor: '#9d5c55', role: 'Coordinator',      email: 'your@email.com',   phone: '',               isAdmin: true  },
+  { username: 'sarah',  password: 'sarah123',    name: 'Sarah Reynolds', initials: 'SR', color: '#f2e8e5', textColor: '#9d5c55', role: 'Event Assistant',  email: 'sarah@example.com', phone: '+44 7700 000001', isAdmin: false },
+  { username: 'ben',    password: 'ben123',      name: 'Ben King',       initials: 'BK', color: '#eef2ee', textColor: '#4a6e4c', role: 'Setup & Décor',    email: 'ben@example.com',   phone: '+44 7700 000002', isAdmin: false },
+  { username: 'amy',    password: 'amy123',      name: 'Amy Liu',        initials: 'AL', color: '#e6f0fb', textColor: '#185fa5', role: 'Guest Coordinator',email: 'amy@example.com',   phone: '+44 7700 000003', isAdmin: false },
+  { username: 'tom',    password: 'tom123',      name: 'Tom Park',       initials: 'TP', color: '#f0ebff', textColor: '#5533aa', role: 'Event Assistant',  email: 'tom@example.com',   phone: '+44 7700 000004', isAdmin: false },
+];
+
+// ── Sample events (delete these once you add your own) ──
 const INITIAL_EVENTS = [
   {
     id: 1,
@@ -749,7 +394,8 @@ const INITIAL_EVENTS = [
     pay: '£18/hr',
     desc: 'We need a reliable assistant for guest coordination, vendor liaison, and general setup support. Experience with outdoor weddings preferred. Smart dress code required.',
     status: 'open',
-    applicants: ['Sarah Reynolds', 'Ben King'],
+    applicants: [],
+    confirmed: {},
   },
   {
     id: 2,
@@ -759,38 +405,70 @@ const INITIAL_EVENTS = [
     role: 'Setup & Décor',
     hours: '08:00–16:00',
     pay: '£16/hr',
-    desc: 'Décor setup for an 80-guest indoor engagement celebration. Florals, table dressing, and lighting setup. Must be comfortable with early starts and physical work.',
+    desc: 'Décor setup for an 80-guest indoor engagement celebration. Florals, table dressing, and lighting setup included.',
     status: 'open',
     applicants: [],
-  },
-  {
-    id: 3,
-    name: 'Williams Anniversary Dinner',
-    date: '2026-05-24',
-    venue: 'Rosewood Restaurant, Bath',
-    role: 'Event Assistant',
-    hours: '17:00–23:00',
-    pay: '£18/hr',
-    desc: 'Intimate anniversary dinner for 30 guests. Light front-of-house assistance and coordination with venue staff.',
-    status: 'filled',
-    applicants: ['Amy Liu'],
+    confirmed: {},
   },
 ];
 
-// ══════════════════════════════════════════
-// STATE
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
 let currentUser = null;
-let events = JSON.parse(localStorage.getItem('the_crowder_concept') || 'null') || INITIAL_EVENTS;
+let events = JSON.parse(localStorage.getItem('tcc_events_v2') || 'null') || INITIAL_EVENTS;
+let memberProfiles = JSON.parse(localStorage.getItem('tcc_profiles') || 'null') || {};
 let nextId = Math.max(...events.map(e => e.id), 0) + 1;
+let pendingConfirm = null; // { memberName, eventId }
 
-function saveEvents() {
-  localStorage.setItem('the_crowder_concept', JSON.stringify(events));
+function saveEvents() { localStorage.setItem('tcc_events_v2', JSON.stringify(events)); }
+function saveProfiles() { localStorage.setItem('tcc_profiles', JSON.stringify(memberProfiles)); }
+
+function getProfile(username) {
+  const base = USERS.find(u => u.username === username) || {};
+  return Object.assign({}, base, memberProfiles[username] || {});
 }
 
-// ══════════════════════════════════════════
-// AUTH
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  EMAILJS
+// ══════════════════════════════════════════════════════
+function initEmailJS() {
+  if (EMAILJS_PUBLIC_KEY !== 'YOUR_EMAILJS_PUBLIC_KEY') {
+    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  }
+}
+
+function sendInterestEmail(memberName, eventName, eventDate) {
+  if (EMAILJS_PUBLIC_KEY === 'YOUR_EMAILJS_PUBLIC_KEY') return; // not configured yet
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_INTEREST_TEMPLATE, {
+    member_name: memberName,
+    event_name: eventName,
+    event_date: formatDate(eventDate),
+    coordinator_name: COORDINATOR_NAME,
+    to_email: COORDINATOR_EMAIL,
+  }).catch(() => {});
+}
+
+function sendApprovalEmail(memberUsername, eventName, eventDate, docs, notes) {
+  if (EMAILJS_PUBLIC_KEY === 'YOUR_EMAILJS_PUBLIC_KEY') return;
+  const profile = getProfile(memberUsername);
+  if (!profile.email) return;
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_APPROVAL_TEMPLATE, {
+    member_name: profile.name,
+    event_name: eventName,
+    event_date: formatDate(eventDate),
+    timeline_link: docs.timeline || 'Not provided',
+    checklist_link: docs.checklist || 'Not provided',
+    floorplan_link: docs.floorplan || 'Not provided',
+    notes: notes || 'None',
+    to_email: profile.email,
+    coordinator_name: COORDINATOR_NAME,
+  }).catch(() => {});
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════
 function doLogin() {
   const u = document.getElementById('login-user').value.trim().toLowerCase();
   const p = document.getElementById('login-pass').value;
@@ -822,35 +500,43 @@ function enterPortal() {
   av.textContent = currentUser.initials;
   av.style.background = currentUser.color;
   av.style.color = currentUser.textColor;
+
+  // Show/hide tabs based on role
   if (currentUser.isAdmin) {
     document.getElementById('admin-bar').classList.add('visible');
-    document.getElementById('tab-applications').style.display = '';
+    document.getElementById('tab-btn-applications').style.display = '';
+    document.getElementById('tab-btn-myevents').style.display = 'none';
   } else {
-    document.getElementById('tab-applications').style.display = 'none';
+    document.getElementById('admin-bar').classList.remove('visible');
+    document.getElementById('tab-btn-applications').style.display = 'none';
+    // Show "My events" tab only if this member has at least one confirmed event
+    const hasApproved = events.some(ev => ev.confirmed && ev.confirmed[currentUser.name]);
+    document.getElementById('tab-btn-myevents').style.display = hasApproved ? '' : 'none';
   }
+
   renderEvents();
   renderTeam();
   renderApplications();
+  renderMyEvents();
 }
 
-// ══════════════════════════════════════════
-// TABS
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
 function showTab(name, btn) {
-  ['events','applications','team'].forEach(t => {
+  ['events','myevents','applications','team'].forEach(t => {
     document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
   });
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 }
 
-// ══════════════════════════════════════════
-// EVENTS
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  EVENTS
+// ══════════════════════════════════════════════════════
 function formatDate(d) {
   if (!d) return '';
-  const dt = new Date(d + 'T12:00:00');
-  return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function renderEvents() {
@@ -863,7 +549,6 @@ function renderEvents() {
     const hasApplied = ev.applicants.includes(currentUser.name);
     const isFilled = ev.status === 'filled';
     const isClosed = ev.status === 'closed';
-
     const statusClass = ev.status === 'open' ? 'status-open' : ev.status === 'filled' ? 'status-filled' : 'status-closed';
     const statusLabel = ev.status === 'open' ? 'Open' : ev.status === 'filled' ? 'Filled' : 'Closed';
 
@@ -872,9 +557,10 @@ function renderEvents() {
         ${hasApplied ? '♥ Interested' : '♡ Express interest'}
       </button>` : '';
 
-    const adminActions = currentUser.isAdmin && !isFilled ? `
+    // Only show admin actions to admins
+    const adminActions = currentUser.isAdmin ? `
       <div style="display:flex;gap:8px">
-        <button class="btn btn-sm btn-confirm" onclick="markFilled(${ev.id})">Mark filled</button>
+        ${!isFilled ? `<button class="btn btn-sm btn-confirm" onclick="markFilled(${ev.id})">Mark filled</button>` : ''}
         <button class="btn btn-sm btn-decline" onclick="deleteEvent(${ev.id})">Remove</button>
       </div>` : '';
 
@@ -891,25 +577,16 @@ function renderEvents() {
         <span class="status-badge ${statusClass}">${statusLabel}</span>
       </div>
       <div class="event-pills">
-        <span class="pill">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="7" r="5"/><path d="M8 4v3l2 1.5"/></svg>
-          ${ev.hours || 'TBC'}
-        </span>
-        <span class="pill">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 6v4M6 8h4"/></svg>
-          ${ev.role}
-        </span>
+        <span class="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="7" r="5"/><path d="M8 4v3l2 1.5"/></svg>${ev.hours || 'TBC'}</span>
+        <span class="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M8 6v4M6 8h4"/></svg>${ev.role}</span>
         ${ev.pay ? `<span class="pill">💷 ${ev.pay}</span>` : ''}
       </div>
       <div class="event-desc">${ev.desc}</div>
       <div class="event-footer">
-        <div class="interested-count">
-          <span style="font-size:16px;opacity:0.5">♥</span>
-          ${countText}
-        </div>
+        <div class="interested-count"><span style="font-size:16px;opacity:0.5">♥</span>${countText}</div>
         <div style="display:flex;gap:8px;align-items:center">
-          ${interestBtn}
-          ${adminActions}
+          ${!currentUser.isAdmin ? interestBtn : ''}
+          ${currentUser.isAdmin ? adminActions : ''}
         </div>
       </div>
     </div>`;
@@ -924,7 +601,8 @@ function toggleInterest(id) {
     showToast('Interest removed');
   } else {
     ev.applicants.push(currentUser.name);
-    showToast('Interest registered! Coco will be in touch.');
+    showToast('Interest registered! You\'ll hear back soon.');
+    sendInterestEmail(currentUser.name, ev.name, ev.date);
   }
   saveEvents();
   renderEvents();
@@ -939,14 +617,56 @@ function markFilled(id) {
 function deleteEvent(id) {
   if (!confirm('Remove this event request?')) return;
   events = events.filter(e => e.id !== id);
-  saveEvents();
-  renderEvents();
-  showToast('Event removed');
+  saveEvents(); renderEvents(); showToast('Event removed');
 }
 
-// ══════════════════════════════════════════
-// POST EVENT MODAL
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  MY EVENTS (approved team members)
+// ══════════════════════════════════════════════════════
+function renderMyEvents() {
+  const list = document.getElementById('myevents-list');
+  const myEvents = events.filter(ev => ev.confirmed && ev.confirmed[currentUser.name]);
+  if (myEvents.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🌸</div>No confirmed events yet</div>';
+    return;
+  }
+  list.innerHTML = myEvents.map(ev => {
+    const info = ev.confirmed[currentUser.name];
+    const docs = info.docs || {};
+    const docLinks = [
+      { label: 'Event timeline', url: docs.timeline, icon: '📅' },
+      { label: 'Event day checklist', url: docs.checklist, icon: '✅' },
+      { label: 'Floorplan', url: docs.floorplan, icon: '🗺️' },
+    ].filter(d => d.url);
+
+    return `
+    <div class="approved-card">
+      <div class="approved-badge">✓ Confirmed</div>
+      <div class="event-name" style="margin-bottom:4px">${ev.name}</div>
+      <div class="event-date" style="margin-bottom:12px">${formatDate(ev.date)}${ev.venue ? ' · ' + ev.venue : ''}</div>
+      <div class="event-pills" style="margin-bottom:${docLinks.length || info.notes ? '16px' : '0'}">
+        <span class="pill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="7" r="5"/><path d="M8 4v3l2 1.5"/></svg>${ev.hours || 'TBC'}</span>
+        <span class="pill">${ev.role}</span>
+        ${ev.pay ? `<span class="pill">💷 ${ev.pay}</span>` : ''}
+      </div>
+      ${info.notes ? `<div style="background:var(--cream);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink-light);margin-bottom:12px;line-height:1.6"><strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-faint);display:block;margin-bottom:4px">Notes from ${COORDINATOR_NAME}</strong>${info.notes}</div>` : ''}
+      ${docLinks.length > 0 ? `
+        <div class="doc-label">Event documents</div>
+        <div class="doc-links">
+          ${docLinks.map(d => `
+            <a href="${d.url}" target="_blank" class="doc-link">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h6l4 4v8a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h4"/></svg>
+              ${d.label}
+              <svg style="margin-left:auto;width:12px;height:12px" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12L12 4M7 4h5v5"/></svg>
+            </a>`).join('')}
+        </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  POST EVENT MODAL
+// ══════════════════════════════════════════════════════
 function openPostModal() { document.getElementById('post-modal').classList.add('open'); }
 function closePostModal() { document.getElementById('post-modal').classList.remove('open'); }
 
@@ -955,34 +675,35 @@ function postEvent() {
   if (!name) { alert('Please enter an event name'); return; }
   const start = document.getElementById('f-start').value;
   const end = document.getElementById('f-end').value;
-  const hours = start && end ? start + '–' + end : '';
   events.unshift({
     id: nextId++,
     name,
     date: document.getElementById('f-date').value,
     venue: document.getElementById('f-venue').value.trim(),
     role: document.getElementById('f-role').value,
-    hours,
+    hours: start && end ? start + '–' + end : '',
     pay: document.getElementById('f-pay').value.trim(),
     desc: document.getElementById('f-desc').value.trim(),
     status: 'open',
     applicants: [],
+    confirmed: {},
   });
-  saveEvents();
-  closePostModal();
-  renderEvents();
+  saveEvents(); closePostModal(); renderEvents();
   ['f-name','f-date','f-venue','f-pay','f-desc','f-start','f-end'].forEach(id => document.getElementById(id).value = '');
   showToast('Event request posted!');
 }
 
-// ══════════════════════════════════════════
-// APPLICATIONS (admin)
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  APPLICATIONS (admin)
+// ══════════════════════════════════════════════════════
 function renderApplications() {
   const list = document.getElementById('applications-list');
   const apps = [];
   events.filter(e => e.status === 'open').forEach(ev => {
-    ev.applicants.forEach(name => apps.push({ name, event: ev.name, eventId: ev.id }));
+    ev.applicants.forEach(name => {
+      const user = USERS.find(u => u.name === name);
+      apps.push({ name, username: user ? user.username : '', event: ev.name, eventId: ev.id });
+    });
   });
   if (apps.length === 0) {
     list.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>No applications yet</div>';
@@ -996,58 +717,128 @@ function renderApplications() {
         <div class="app-event">Applied for: ${a.event}</div>
       </div>
       <div class="app-actions">
-        <button class="btn btn-sm btn-confirm" onclick="confirmApplicant('${a.name}', ${a.eventId})">✓ Confirm</button>
+        <button class="btn btn-sm btn-confirm" onclick="openConfirmModal('${a.name}', '${a.username}', ${a.eventId})">✓ Confirm</button>
         <button class="btn btn-sm btn-decline" onclick="declineApplicant('${a.name}', ${a.eventId})">✕ Decline</button>
       </div>
     </div>`).join('') + `</div>`;
 }
 
-function confirmApplicant(name, eventId) {
+function openConfirmModal(memberName, username, eventId) {
+  pendingConfirm = { memberName, username, eventId };
+  document.getElementById('confirm-name-display').textContent = memberName;
+  document.getElementById('confirm-timeline').value = '';
+  document.getElementById('confirm-checklist').value = '';
+  document.getElementById('confirm-floorplan').value = '';
+  document.getElementById('confirm-notes').value = '';
+  document.getElementById('confirm-modal').classList.add('open');
+}
+
+function closeConfirmModal() {
+  document.getElementById('confirm-modal').classList.remove('open');
+  pendingConfirm = null;
+}
+
+function doConfirm() {
+  if (!pendingConfirm) return;
+  const { memberName, username, eventId } = pendingConfirm;
   const ev = events.find(e => e.id === eventId);
-  showToast(`✓ ${name} confirmed — send them the event details via email`);
+  if (!ev) return;
+
+  const docs = {
+    timeline: document.getElementById('confirm-timeline').value.trim(),
+    checklist: document.getElementById('confirm-checklist').value.trim(),
+    floorplan: document.getElementById('confirm-floorplan').value.trim(),
+  };
+  const notes = document.getElementById('confirm-notes').value.trim();
+
+  if (!ev.confirmed) ev.confirmed = {};
+  ev.confirmed[memberName] = { docs, notes, confirmedAt: new Date().toISOString() };
+
+  saveEvents();
+  closeConfirmModal();
+  renderApplications();
+  renderEvents();
+
+  sendApprovalEmail(username, ev.name, ev.date, docs, notes);
+  showToast(`✓ ${memberName} confirmed and notified!`);
 }
 
 function declineApplicant(name, eventId) {
   const ev = events.find(e => e.id === eventId);
   if (!ev) return;
   ev.applicants = ev.applicants.filter(a => a !== name);
-  saveEvents();
-  renderApplications();
-  renderEvents();
+  saveEvents(); renderApplications(); renderEvents();
   showToast(`${name} removed from applicants`);
 }
 
-// ══════════════════════════════════════════
-// TEAM
-// ══════════════════════════════════════════
+// ══════════════════════════════════════════════════════
+//  TEAM (with edit for admin)
+// ══════════════════════════════════════════════════════
 function renderTeam() {
   const grid = document.getElementById('team-grid');
   const members = USERS.filter(u => !u.isAdmin);
   grid.innerHTML = members.map(u => {
+    const profile = getProfile(u.username);
     const evCount = events.filter(e => e.applicants.includes(u.name)).length;
+    const editBtn = currentUser.isAdmin
+      ? `<button onclick="openEditModal('${u.username}')" style="margin-top:10px;padding:5px 14px;border-radius:6px;border:0.5px solid var(--border-strong);background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;color:var(--ink-light);cursor:pointer">Edit profile</button>`
+      : '';
+    const emailLine = profile.email ? `<div class="member-contact">✉ ${profile.email}</div>` : '';
+    const phoneLine = profile.phone ? `<div class="member-contact">📞 ${profile.phone}</div>` : '';
     return `
     <div class="member-card">
       <div class="member-av-lg" style="background:${u.color};color:${u.textColor}">${u.initials}</div>
-      <div class="member-name">${u.name}</div>
-      <div class="member-role">${u.role}</div>
+      <div class="member-name">${profile.name || u.name}</div>
+      <div class="member-role">${profile.role || u.role}</div>
+      ${emailLine}${phoneLine}
       <div class="member-stat">${evCount} event${evCount !== 1 ? 's' : ''} applied</div>
+      ${editBtn}
     </div>`;
   }).join('');
 }
 
-// ══════════════════════════════════════════
-// TOAST
-// ══════════════════════════════════════════
+function openEditModal(username) {
+  const profile = getProfile(username);
+  document.getElementById('edit-username').value = username;
+  document.getElementById('edit-name').value = profile.name || '';
+  document.getElementById('edit-role').value = profile.role || '';
+  document.getElementById('edit-email').value = profile.email || '';
+  document.getElementById('edit-phone').value = profile.phone || '';
+  document.getElementById('edit-member-modal').classList.add('open');
+}
+
+function closeEditModal() { document.getElementById('edit-member-modal').classList.remove('open'); }
+
+function saveEditMember() {
+  const username = document.getElementById('edit-username').value;
+  memberProfiles[username] = {
+    name: document.getElementById('edit-name').value.trim(),
+    role: document.getElementById('edit-role').value.trim(),
+    email: document.getElementById('edit-email').value.trim(),
+    phone: document.getElementById('edit-phone').value.trim(),
+  };
+  saveProfiles();
+  closeEditModal();
+  renderTeam();
+  showToast('Profile updated');
+}
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
 }
 
-// Init
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+initEmailJS();
 document.getElementById('portal-screen').style.display = 'none';
 </script>
 </body>
