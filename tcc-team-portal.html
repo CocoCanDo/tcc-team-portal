@@ -617,7 +617,7 @@
       <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" />
     </div>
     <button class="login-btn" onclick="doLogin()">Sign in</button>
-    <div class="login-footer">Don't have access? Contact your coordinator to get set up.</div>
+    <div class="login-footer">Don't have access? Contact your planner to get set up.</div>
   </div>
 </div>
 
@@ -631,8 +631,8 @@
     </div>
     <div class="topbar-right">
       <div class="user-pill">
-        <div class="user-av" id="user-av">JM</div>
-        <span id="user-display-name">Jessica</span>
+        <div class="user-av" id="user-av">CC</div>
+        <span id="user-display-name">Coco</span>
       </div>
       <button class="signout-btn" onclick="doSignOut()">Sign out</button>
     </div>
@@ -724,10 +724,10 @@
 // ══════════════════════════════════════════
 
 // Add or remove team members here.
-// Set isAdmin: true for yourself (the coordinator).
+// Set isAdmin: true for yourself (the planner).
 // Initials and color are shown as the avatar.
 const USERS = [
-  { username: 'admin',   password: 'tcc2026!', name: 'Jessica M.',    initials: 'JM', color: '#f2e8e5', textColor: '#9d5c55', role: 'Coordinator',         isAdmin: true  },
+  { username: 'admin',   password: 'tcc2026!', name: 'Coco C.',    initials: 'CC', color: '#f2e8e5', textColor: '#9d5c55', role: 'Lead Planner',         isAdmin: true  },
   { username: 'sarah',   password: 'sarah123',    name: 'Sarah Reynolds', initials: 'SR', color: '#f2e8e5', textColor: '#9d5c55', role: 'Event Assistant',      isAdmin: false },
   { username: 'ben',     password: 'ben123',      name: 'Ben King',       initials: 'BK', color: '#eef2ee', textColor: '#4a6e4c', role: 'Setup & Décor',        isAdmin: false },
   { username: 'amy',     password: 'amy123',      name: 'Amy Liu',        initials: 'AL', color: '#e6f0fb', textColor: '#185fa5', role: 'Guest Coordinator',    isAdmin: false },
@@ -924,7 +924,7 @@ function toggleInterest(id) {
     showToast('Interest removed');
   } else {
     ev.applicants.push(currentUser.name);
-    showToast('Interest registered! Jessica will be in touch.');
+    showToast('Interest registered! Coco will be in touch.');
   }
   saveEvents();
   renderEvents();
